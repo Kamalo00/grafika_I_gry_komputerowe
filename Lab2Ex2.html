@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 2 , Ćwiczenie 2</title>
+<style>
+
+    body
+    {
+        background-color: #DDDDDDDD;
+        -webkit--user-select: none;
+        -moz--user-select: none;
+        -ms--user-select: none;
+        -moz--suser-select: none;
+    }
+
+    canvas 
+    {
+        background-color: white;
+        display: block;
+    }
+    #canvasholder 
+    {
+        border: 2px solid black;
+        float: left;
+    }
+
+</style>    
+<script>
+
+    var canvas;
+    var graphics;
+
+
+    function randomColorString() 
+    {
+        var r = Math.floor(256*Math.random());
+        var g = Math.floor(256*Math.random());
+        var b = Math.floor(256*Math.random());
+        return "rgb(" + r + "," + g + "," + b + ")";
+    }
+
+    function clear()
+    {
+        graphics = canvas.getContext('2d');
+        graphics.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function installMouseHandler()
+    {
+        var dragging = false;
+        var startX, startY;
+        var prevX, prevY;
+
+        var colorChoice;
+
+        var shapeType;
+
+        function doMouseDown(evt)
+        {
+            if(dragging)
+            {
+                return;
+            }
+            if(evt.button != 0) 
+            {
+                return;
+            }
+
+            var x,y;
+            var r = canvas.getBoundingClientRect();
+            x = Math.round(evt.clientX - r.left);
+            y = Math.round(evt.clientY - r.top);
+            dragging = true;
+            
+            if(dragging)
+            {
+                startX = prevX = x;
+                startY = prevY = y;
+                document.addEventListener("mousemove", doMouseMove, false);
+                document.addEventListener("mouseup", doMouseUp, false);
+            }
+            colorChoice = Number(document.getElementById("colorChoice").value);
+            shapeType = Number(document.getElementById("shapeType").value);
+        }
+
+        function doMouseMove(evt) {
+        
+            if (!dragging) {
+                return;  
+            }
+            var x,y;
+            var r = canvas.getBoundingClientRect();
+            x = Math.round(evt.clientX - r.left);  
+            y = Math.round(evt.clientY - r.top);
+            
+            if ( Math.abs(x-prevX) + Math.abs(y-prevY) < 3 ) {
+                return;  
+            }          
+            if (colorChoice == 0) {
+                graphics.fillStyle = randomColorString();
+            }
+            else if (colorChoice == 1) {
+                graphics.fillStyle = "red";
+            }
+            else if (colorChoice == 2) {
+                graphics.fillStyle = "green";
+            }
+            else if (colorChoice == 3) {
+                graphics.fillStyle = "blue";
+            }
+            else if (colorChoice == 4) {
+                graphics.fillStyle = "orange";
+            }
+            
+            switch (shapeType) {
+            case 0:
+                graphics.fillRect(x-20, y-20, 40, 40);
+                graphics.strokeRect(x-20, y-20, 40, 40);
+                break;
+
+            case 1: {
+                const numOfVertices = 10;
+                const size = 50;
+
+                graphics.beginPath();
+                graphics.moveTo(
+                    x + size * Math.cos(0),
+                    y + size * Math.sin(0))
+                ;
+
+                for (var i = 0; i <= numOfVertices; i++) {
+                    const nx = (x + size * Math.cos(i * 2 * Math.PI / numOfVertices));
+                    const ny = (y + size * Math.sin(i * 2 * Math.PI / numOfVertices));
+
+                    graphics.lineTo(nx, ny);
+                }
+
+                graphics.fill();
+                graphics.stroke();
+                break;
+    
+            }
+            case 2: {
+            graphics.beginPath();
+            graphics.moveTo(x, y - 25); 
+            graphics.lineTo(x + 25, y + 20); 
+            graphics.lineTo(x - 25, y + 20); 
+            graphics.closePath();
+            graphics.fill();
+            graphics.stroke();
+            break;
+            }
+            case 3: {
+            const scale = 0.4;
+            const dx = x - 300 * scale;
+            const dy = y - 300 * scale;
+            
+            graphics.lineWidth = 5 * scale;
+            graphics.beginPath();
+            graphics.moveTo(300 * scale + dx, 100 * scale + dy);   
+            graphics.lineTo(475 * scale + dx, 225 * scale + dy);
+            graphics.lineTo(433 * scale + dx, 430 * scale + dy);
+            graphics.lineTo(190 * scale + dx, 430 * scale + dy);
+            graphics.lineTo(125 * scale + dx, 225 * scale + dy);
+            graphics.closePath();
+            graphics.fill();
+            graphics.stroke();
+
+            graphics.lineWidth = 1 * scale;
+            graphics.fillStyle = "#ffffff";
+            graphics.strokeStyle = "#000000";
+            graphics.fillCircle(220 * scale + dx, 250 * scale + dy, 30 * scale);
+            graphics.strokeCircle(220 * scale + dx, 250 * scale + dy, 30 * scale);
+            graphics.fillCircle(380 * scale + dx, 250 * scale + dy, 30 * scale);
+            graphics.strokeCircle(380 * scale + dx, 250 * scale + dy, 30 * scale);
+
+            graphics.fillStyle = "#000000";
+            graphics.fillCircle(220 * scale + dx, 250 * scale + dy, 20 * scale);
+            graphics.fillCircle(380 * scale + dx, 250 * scale + dy, 20 * scale);
+
+            graphics.fillStyle = "#ffffff";
+            graphics.fillCircle(212 * scale + dx, 243 * scale + dy, 6 * scale);
+            graphics.fillCircle(372 * scale + dx, 243 * scale + dy, 6 * scale);
+
+            graphics.beginPath();
+            graphics.fillStyle = "#000000";
+            graphics.strokeStyle = "#000000";
+            graphics.moveTo(230 * scale + dx, 315 * scale + dy);
+            graphics.bezierCurveTo(230 * scale + dx, 350 * scale + dy, 370 * scale + dx, 350 * scale + dy, 370 * scale + dx, 315 * scale + dy);
+            graphics.bezierCurveTo(330 * scale + dx, 400 * scale + dy, 270 * scale + dx, 400 * scale + dy, 230 * scale + dx, 315 * scale + dy);
+            graphics.fill();
+            graphics.stroke();
+
+            graphics.beginPath();
+            graphics.moveTo(205 * scale + dx, 325 * scale + dy);
+            graphics.bezierCurveTo(205 * scale + dx, 325 * scale + dy, 225 * scale + dx, 330 * scale + dy, 230 * scale + dx, 295 * scale + dy);
+            graphics.bezierCurveTo(230 * scale + dx, 295 * scale + dy, 235 * scale + dx, 335 * scale + dy, 205 * scale + dx, 325 * scale + dy);
+            graphics.fill(); 
+            graphics.stroke(); 
+
+            graphics.beginPath();
+            graphics.moveTo(395 * scale + dx, 325 * scale + dy);
+            graphics.bezierCurveTo(395 * scale + dx, 325 * scale + dy, 375 * scale + dx, 330 * scale + dy, 370 * scale + dx, 295 * scale + dy);
+            graphics.bezierCurveTo(370 * scale + dx, 295 * scale + dy, 365 * scale + dx, 335 * scale + dy, 395 * scale + dx, 325 * scale + dy);
+            graphics.fill(); 
+            graphics.stroke(); 
+
+            graphics.fillStyle = "#ffffff";
+            graphics.strokeStyle = "#000000";
+                
+            graphics.beginPath();
+            graphics.moveTo(280 * scale + dx, 340 * scale + dy);
+            graphics.lineTo(300 * scale + dx, 340 * scale + dy);
+            graphics.lineTo(300 * scale + dx, 360 * scale + dy);
+            graphics.lineTo(280 * scale + dx, 360 * scale + dy);
+            graphics.closePath();
+            graphics.fill();
+            graphics.stroke();
+
+            graphics.beginPath();
+            graphics.moveTo(300 * scale + dx, 340 * scale + dy);
+            graphics.lineTo(320 * scale + dx, 340 * scale + dy);
+            graphics.lineTo(320 * scale + dx, 360 * scale + dy);
+            graphics.lineTo(300 * scale + dx, 360 * scale + dy);
+            graphics.closePath();
+            graphics.fill();
+            graphics.stroke();
+            break;
+            }
+        }
+            
+            prevX = x;  
+            prevY = y;
+        }
+
+
+        function doMouseUp(evt) {
+               
+            if (!dragging) {
+                return; 
+            }
+            dragging = false;
+            document.removeEventListener("mousemove", doMouseMove, false);
+            document.removeEventListener("mouseup", doMouseMove, false);
+         }
+         
+         canvas.addEventListener("mousedown", doMouseDown, false);
+
+    }
+
+    function addGraphicsContextExtras(graphics) {
+    graphics.fillCircle = function(x, y, r) {
+        this.beginPath();
+        this.arc(x, y, r, 0, 2 * Math.PI, false);
+        this.fill();
+    }
+    graphics.strokeCircle = function(x, y, radius) {
+        this.beginPath();
+        this.arc(x, y, radius, 0, 2 * Math.PI, false);
+        this.stroke();
+    }
+
+    }
+    
+    function init() {
+        try {
+            canvas = document.getElementById("canvas");
+            graphics = canvas.getContext("2d");
+            addGraphicsContextExtras(graphics);
+        } catch(e) {
+            document.getElementById("canvasholder").innerHTML =
+               "<p>Grafika canva nie jest wspierana.<br>" +
+               "Wystąpił błąd podczas wczytywania podaj grafiki canva</p>";
+               return;
+        }
+        installMouseHandler();
+        graphics.fillStyle = "white";
+        graphics.fillRect(0,0,canvas.width,canvas.height);
+    }
+
+</script>
+
+<body onload="init()">
+
+<h2>Lab 2, Ćwiczenie 2</h2>
+
+<noscript>
+<p>Język JavaScript jest potrzebny dla tej strony.</p>
+</noscript>
+
+<p><b>Kolor :</b>
+    <select id="colorChoice">
+        <option value="0" selected="selected">Losowy</option>
+        <option value="1">Czerwony</option>
+        <option value="2">Zielony</option>
+        <option value="3">Niebieski</option>
+        <option value="4">Pomarańczowy</option>
+    </select>
+</p>
+
+<div>
+    <b>Rysowanie :</b>
+    <select id="shapeType">
+        <option value="0">Kwadrat</option>
+        <option value="1">10-kąt</option>
+        <option value="2">Trójkąt</option>
+        <option value ="3">Pięciokąt (Wariant 10)</option>
+    </select>
+</div>
+
+<br>
+
+<div>
+    <button onclick="init()" type="button" id="clearButton"> Wyczyść </button>
+</div>
+
+<div id="canvasholder">
+<canvas id="canvas" width="800" height="600">
+Podana canva nie jest wspierana. 
+</canvas>
+</div>
+
+</body>
+</html>
+
+
